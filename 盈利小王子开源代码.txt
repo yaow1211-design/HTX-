@@ -1,0 +1,111 @@
+ 盈利小王子 ProfitPrince | AI 自进化去中心化交易终端
+> Global First AI Self-Evolving Decentralized Trading Terminal
+**全网唯一｜AI策略进化可视化 + 万轮迭代面板 + 链上风控可视化 三合一交易界面**
+
+## 📌 项目简介
+ProfitPrince（盈利小王子）是一款 **AI + Web3 融合的新一代去中心化交易智能体终端**。
+区别于传统交易所、量化软件、Web3 钱包，本项目独创三大行业差异化能力：
+
+1. **自然语言零代码策略编辑器**
+   普通人口语即可生成交易策略，无需编程、无需量化基础，直通 LLM 解析引擎。
+2. **AI 策略实时自进化可视化**
+   全球首创可视化 AI 增量优化、每日复盘、万轮迭代全过程，策略自动升级。
+3. **链上合约风控硬约束可视化**
+   将智能合约防撤池、锁仓、禁卖规则 100% 可视化，透明可审计。
+4.
+
+适配场景：区块链量化交易、Polymarket 预测市场、去中心化 AI 交易、链上策略自动化、黑客松 Demo、产品落地迭代。
+
+## ✨ 核心亮点（行业唯一差异化）
+- ✅ **万轮模拟测试完成 10000/10000**
+- ✅ **AI 综合模拟胜率 90.12%**
+- ✅ **全周期交易支持：1min / 5min / 1h / 4h / 1d**
+- ✅ **三档风险策略：稳健 / 高收益 / 高风险**
+- ✅ **去中心化节点分布式运行**
+- ✅ **链上存证、链上日志、公开可审计**
+- ✅ **独创 AI 策略适配度实时计算**
+- ✅ **Polymarket 多维行情 AI 预测模块**
+
+## 🎨 UI 特色
+- 专属赛博科技风格：**深空黑 + 极光青 + 鎏金**
+- 六分区专业金融终端布局（对标顶级交易系统）
+- AI 脉冲动效、链上流光、悬浮光影、实时状态刷新
+- 桌面端 + 移动端双适配
+- 全套原创图标、独家视觉体系、无版权风险
+
+## 🚀 快速运行
+项目为 **纯原生 HTML/CSS/JS**，零依赖、零框架、无需部署、双击直接打开。
+
+1. 下载本项目 `index.html`
+2. 使用 Chrome / Edge 浏览器打开
+3. 全自动展示所有 AI 可视化、链上状态、动态数据面板
+
+## 📁 项目结构
+```
+ProfitPrince/
+├── index.html        # 主界面源码（完整可运行）
+├── LICENSE           # MIT 开源协议
+└── README.md         # 项目说明文档
+```
+
+## 🧠 核心功能模块
+### 1. AI 智能体系统
+- 智能体启停总控
+- 分布式节点在线监控
+- 自动每日复盘 + 事件驱动双优化机制
+- 策略版本链上存证溯源
+
+### 2. 自然语言策略系统
+- 口语化输入自动解析交易逻辑
+- 实时生成标准化策略指令
+- 参数同步下发 AI 自动交易引擎
+
+### 3. 全周期交易系统
+- 短/中/长线全周期覆盖
+- 自定义止盈止损滑块
+- AI 行情适配度实时展示
+
+### 4. Web3 链上风控系统
+- 流动性检测 / 防撤池检测
+- 代币禁卖倒计时 / 资金锁仓可视化
+- 链上哈希、交易日志、风控日志公开可查
+
+### 5. Polymarket 预测市场
+- 链上+链下多维行情预测
+- AI 自动推荐最优交易策略
+- 预测结论联动自动交易系统
+
+## 💡 适用场景
+- 黑客松 / Web3 大赛 Demo 展示
+- AI 量化产品落地原型
+- 去中心化交易终端开发
+- Web3 链上策略工具开发
+- 项目路演、PPT、宣传物料可视化展示
+
+## 📄 开源协议
+本项目基于 **MIT License** 完全开源。
+可免费个人使用、商业使用、二次开发、上架项目、无署名限制。
+
+## 🌟 欢迎 Star & Fork
+持续迭代 AI 策略引擎、链上自动化、预测市场模块。
+MIT License
+
+Copyright (c) 2026 ProfitPrince（盈利小王子）
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

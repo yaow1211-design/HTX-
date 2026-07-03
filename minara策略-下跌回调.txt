@@ -1,0 +1,135 @@
+agent对话概要：
+SOL/USDT 4H 单向做多价格行为策略，融合三种入场信号： **信号一：H1/H2 回调入场（经典结构）** - 识别 Higher High（HH）：当前高点高于前N根K线最高点 - 识别 Higher Low（HL）：当前低点高于前N根K线最低点 - 结构突破后（价格创新高），等待回调至前高（HH）附近 ±0.5% 区域 - 回调到位后出现看涨K线（收盘价 > 开盘价）确认入场做多 **信号二：L1/L2 失败突破做多** - L1：价格跌破近期低点（过去20根K线最低点） - L2：价格再次测试该低点但未能有效跌破（收盘价高于L1低点） - L2 失败突破确认：收盘价反弹回L1低点上方，形成看涨吞没或锤子线形态 - 触发做多入场 **信号三：RSI超卖 + 支撑位反弹** - RSI(14) < 35 进入超卖区 - 价格位于近期支撑区域（过去50根K线最低点附近 ±1%） - 出现看涨K线形态（下影线 > 实体，或收盘 > 开盘） - 触发做多入场 **风险管理：** - 止损：入场时前低下方 ATR(14) × 1.5 - 止盈：风险回报比 2:1（止盈距离 = 止损距离 × 2） - 仓位：每次使用权益的 30% - 杠杆：1x - 单向做多，不做空 - 同一时间只持有一个仓位（pyramiding = 0）
+
+生成代码：
+// strategy("SOL PA Long", overlay=true, pyramiding=1)
+;(() => {
+  const pivotLookback = input.int(10, 'Pivot回溯K线数', { minval: 3, maxval: 30 });
+  const pullbackTol = input.float(0.5, '回调容差%', { minval: 0.1, maxval: 2.0, step: 0.1 });
+  const l1Lookback = input.int(20, 'L1低点回溯', { minval: 5, maxval: 50 });
+  const supportLookback = input.int(50, 'RSI支撑回溯', { minval: 20, maxval: 100 });
+  const supportTol = input.float(1.0, '支撑容差%', { minval: 0.1, maxval: 3.0, step: 0.1 });
+  const rsiLen = input.int(14, 'RSI周期', { minval: 2, maxval: 50 });
+  const rsiOversold = input.float(35, 'RSI超卖阈值', { minval: 10, maxval: 50 });
+  const atrLen = input.int(14, 'ATR周期', { minval: 2, maxval: 50 });
+  const atrMult = input.float(1.5, 'ATR止损倍数', { minval: 0.5, maxval: 5.0, step: 0.1 });
+  const rr = input.float(2.0, '风险回报比', { minval: 0.5, maxval: 10.0, step: 0.1 });
+  const baseMarginPct = 30; // 每笔占用 30% 保证金；杠杆 1x → 名义=30% equity
+
+  // 指标
+  const rsi = ta.rsi(close, rsiLen);
+  const atr = ta.atr(atrLen);
+  const hh = ta.highest(high, pivotLookback);   // 过去N根（含当前）最高
+  const ll = ta.lowest(low, pivotLookback);     // 过去N根最低
+  const ll20 = ta.lowest(low, l1Lookback);      // L1: 过去20根最低
+  const ll50 = ta.lowest(low, supportLookback); // 支撑: 过去50根最低
+
+  if (!isFinite(+rsi) || !isFinite(+atr) || !isFinite(+hh) || !isFinite(+ll)) return null;
+
+  // state 初始化
+  if (state.lastHH === undefined) state.lastHH = 0;
+  if (state.lastHL === undefined) state.lastHL = 0;
+  if (state.brokeOut === undefined) state.brokeOut = false;
+  if (state.prevLow === undefined) state.prevLow = +low;
+  if (state.prevClose === undefined) state.prevClose = +close;
+  if (state.prevPos === undefined) state.prevPos = 0;
+
+  // 当前 bar 数据
+  const c = +close;
+  const o = +open;
+  const h = +high;
+  const l = +low;
+  const atrVal = +atr;
+
+  // K线形态
+  const bullCandle = c > o;
+  const bodySize = Math.abs(c - o);
+  const lowerWick = Math.min(c, o) - l;
+  const hammerLike = lowerWick > bodySize && bullCandle;
+
+  // === 信号一：H1/H2 回调入场 ===
+  // 用 highest/lowest 的前一根值（不含当前）作为"过去N根"参考，判断当前是否为 HH/HL
+  const prevHH = +hh.at(1);
+  const prevLL = +ll.at(1);
+  const isHH = isFinite(prevHH) && h > prevHH;
+  const isHL = isFinite(prevLL) && l > prevLL;
+
+  if (isHH) {
+    state.lastHH = h;
+    state.brokeOut = true;
+  }
+  if (isHL) {
+    state.lastHL = l;
+  }
+
+  let signal1 = false;
+  if (state.brokeOut && state.lastHH > 0) {
+    const tolPrice = state.lastHH * (pullbackTol / 100);
+    const inPullbackZone = l <= state.lastHH + tolPrice && l >= state.lastHH - tolPrice;
+    if (inPullbackZone && bullCandle) {
+      signal1 = true;
+    }
+  }
+
+  // === 信号二：L1/L2 失败突破 ===
+  // L1 = 过去20根最低；当前 bar 测试该低点（low 接近或跌破 ll20.at(1)）但收盘高于该低点
+  const prevLL20 = +ll20.at(1);
+  let signal2 = false;
+  if (isFinite(prevLL20)) {
+    const testedLow = l <= prevLL20 * 1.005; // 触及或跌破 L1 低点（+0.5% 容差）
+    const closedAbove = c > prevLL20;        // 收盘反弹回 L1 上方
+    const bullishReversal = bullCandle || hammerLike;
+    // 看涨吞没：当前阳线实体覆盖前一根阴线实体
+    const prevC = state.prevClose;
+    const prevOpen = state.prevLow; // 简化：用 prev bar 的 low 作为吞没参考起点
+    const engulfing = bullCandle && c > prevC && o < prevC;
+    if (testedLow && closedAbove && (bullishReversal || engulfing)) {
+      signal2 = true;
+    }
+  }
+
+  // === 信号三：RSI超卖 + 支撑反弹 ===
+  const prevLL50 = +ll50.at(1);
+  let signal3 = false;
+  if (isFinite(prevLL50) && +rsi < rsiOversold) {
+    const supportTolPrice = prevLL50 * (supportTol / 100);
+    const atSupport = l <= prevLL50 + supportTolPrice && l >= prevLL50 - supportTolPrice;
+    if (atSupport && (bullCandle || hammerLike)) {
+      signal3 = true;
+    }
+  }
+
+  // === 入场逻辑 ===
+  const inPos = Math.abs(strategy.position_size) > 1e-9;
+  const entrySignal = signal1 || signal2 || signal3;
+
+  if (!inPos && entrySignal) {
+    const reason = signal1 ? 'H1/H2 pullback' : (signal2 ? 'L2 failed breakdown' : 'RSI oversold + support');
+    strategy.entry('LONG', 'long', {
+      qty: baseMarginPct * strategy.leverage,
+      qty_type: 'percent_of_equity',
+      reasoning: reason
+    });
+  }
+
+  // === 风险管理：入场那根 bar 挂 SL/TP（避免堆叠）===
+  const justEntered = strategy.position_size > 0 && (state.prevPos ?? 0) <= 0;
+  if (justEntered) {
+    const entryPrice = +strategy.position_avg_price;
+    const stopDist = atrVal * atrMult;
+    const slPrice = entryPrice - stopDist;
+    const tpPrice = entryPrice + stopDist * rr;
+    strategy.exit('EXIT', 'LONG', {
+      stop: slPrice,
+      limit: tpPrice,
+      reasoning: 'ATR SL + ' + rr.toFixed(1) + 'R TP'
+    });
+  }
+
+  // 更新 state
+  state.prevClose = c;
+  state.prevLow = l;
+  state.prevPos = strategy.position_size;
+
+  return null;
+})();
